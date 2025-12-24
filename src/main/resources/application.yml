@@ -1,20 +1,47 @@
 spring:
   application:
     name: ai-moderator-service
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:5432/vectordb
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: true
 
 # Using Multimodal AI configuration
+
   ai:
     openai:
       api-key: ${OPENAI_API_KEY}
-#    model:
-#      chat: ollama
+      embedding:
+        model: text-embedding-3-small   # ✅ embeddings only
+
     ollama:
+      base-url: http://localhost:11434
       chat:
         options:
-          model: llama3.2
+          model: llama3.2               # ✅ chat only
+
     chat:
       client:
-        enabled: false
+        enabled: true
+
+
+#  ai:
+#    openai:
+#      api-key: ${OPENAI_API_KEY}
+##    model:
+##      chat: ollama
+#    ollama:
+#      chat:
+#        options:
+#          model: llama3.2
+#    chat:
+#      client:
+#        enabled: false
 
 
 server:

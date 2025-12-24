@@ -2,6 +2,7 @@ package com.dhriti.infotech.service;
 
 //import jakarta.annotation.Resource;
 import com.dhriti.infotech.advisors.TokenUsageAuditAdvisor;
+import com.dhriti.infotech.model.Draft;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
@@ -32,6 +33,11 @@ public class AIModeratorService {
 
     @Value("classpath:/PromptStuffing/DIPolicies.st")
     Resource diPoliciesTemplateResource;
+
+    @Value("classpath:/promptTemplates/emailDrafter.st")
+    Resource emailDrafter;
+
+
 
 
     public String processQuery(String query, String model) {
@@ -105,6 +111,36 @@ public class AIModeratorService {
                                 .param("customerName", name)
                                 .param("customerMessage", query))
                 .call().content();
+    }
+
+    public Draft generateDraftFromContext(String context) {
+        String prompt = "You are an expert email writer. Based on the context below, create a polished and professional email.\n" +
+                "CONTEXT:\n" + context + "\n\n" +
+                "Your output must include:\n" +
+                "- A clear, meaningful subject line\n" +
+                "- A well-structured email body with greeting and closing\n" +
+                "- Keep 'To:' field empty (do NOT add a recipient)";
+        ChatClient chatClient = openAiChatClient; // or selectChatClient("openai") if you want to be explicit
+        String aiResponse = chatClient
+                .prompt()
+                .system(emailDrafter)
+                .user("Context: " + context)
+                .call()
+                .content();
+
+        // Parse AI response for subject and body (simple split, can be improved)
+        String subject = "";
+        String body = "";
+        String[] lines = aiResponse.split("\n", 2);
+        if (lines.length > 0 && lines[0].toLowerCase().startsWith("subject:")) {
+            subject = lines[0].substring(8).trim();
+            if (lines.length > 1) {
+                body = lines[1].trim();
+            }
+        } else {
+            body = aiResponse;
+        }
+        return new com.dhriti.infotech.model.Draft(subject, body);
     }
 
     private ChatClient selectChatClient(String model) {

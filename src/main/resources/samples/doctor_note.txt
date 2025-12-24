@@ -1,0 +1,4 @@
+Patient has a known allergy to penicillin.
+Currently prescribed Metformin 500mg daily.
+History of type 2 diabetes for 10 years.
+No known heart disease.
