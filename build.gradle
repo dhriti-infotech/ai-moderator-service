@@ -27,7 +27,7 @@ dependencies {
     /* ----------------------------
      * Spring AI (OpenAI / Local LLM)
      * ---------------------------- */
-    implementation 'org.springframework.ai:spring-ai-starter-model-openai'
+//    implementation 'org.springframework.ai:spring-ai-starter-model-openai'
     implementation 'org.springframework.ai:spring-ai-starter-model-ollama'
 
     /* ----------------------------
@@ -51,6 +51,7 @@ dependencies {
     * ---------------------------- */
     implementation 'org.projectlombok:lombok'
     annotationProcessor 'org.projectlombok:lombok'
+    implementation 'commons-codec:commons-codec:1.16.0'
 
 
 

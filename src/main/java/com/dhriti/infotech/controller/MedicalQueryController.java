@@ -21,11 +21,38 @@ public class MedicalQueryController {
 
     @PostMapping("/ask")
     public ResponseEntity<?> ask(@RequestBody Map<String, String> req) {
-
-        String answer = queryService.ask(req.get("question"));
-
-        return ResponseEntity.ok(Map.of(
-                "summary", answer
-        ));
+        try {
+            String answer = queryService.ask(req.get("question"));
+            return ResponseEntity.ok(Map.of(
+                    "summary", answer
+            ));
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body(Map.of(
+                    "error", "Error processing request: " + e.getMessage()
+            ));
+        }
     }
+
+    @PostMapping("/ask-patient-aware")
+    public ResponseEntity<?> askPatientAware(@RequestBody Map<String, String> req) {
+        try {
+            String patientCode = req.get("patientCode");
+            String question = req.get("question");
+
+            if (patientCode == null || question == null) {
+                return ResponseEntity.badRequest()
+                        .body(Map.of("error", "patientCode and question are required"));
+            }
+
+            String answer = queryService.askPatientAware(patientCode, question);
+            return ResponseEntity.ok(Map.of(
+                    "summary", answer
+            ));
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body(Map.of(
+                    "error", "Error processing request: " + e.getMessage()
+            ));
+        }
+    }
+
 }

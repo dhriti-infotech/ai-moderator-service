@@ -5,6 +5,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
+import java.util.Arrays;
 import java.util.UUID;
 
 @Service
@@ -15,10 +16,21 @@ public class EmbeddingService {
 
     public EmbeddingService(
             JdbcTemplate jdbcTemplate,
-            @Qualifier("openAiEmbeddingModel") EmbeddingModel embeddingModel
+            EmbeddingModel embeddingModel
     ) {
         this.jdbcTemplate = jdbcTemplate;
         this.embeddingModel = embeddingModel;
+    }
+
+
+    public boolean embeddingsExistForDocument(UUID documentId) {
+        Integer count = jdbcTemplate.queryForObject("""
+        SELECT COUNT(*)
+        FROM medical_embedding
+        WHERE document_id = ?
+    """, Integer.class, documentId);
+
+        return count > 0;
     }
 
     public void storeEmbedding(UUID documentId, String content) {
@@ -40,17 +52,7 @@ public class EmbeddingService {
 
     // ✅ ONLY SAFE METHOD FOR float[]
     private String toPgVector(float[] vector) {
-        StringBuilder sb = new StringBuilder();
-        sb.append('{');
-
-        for (int i = 0; i < vector.length; i++) {
-            sb.append(vector[i]);
-            if (i < vector.length - 1) {
-                sb.append(',');
-            }
-        }
-
-        sb.append('}');
-        return sb.toString();
+        // pgvector expects: [0.1, 0.2, ...]
+        return Arrays.toString(vector);
     }
 }

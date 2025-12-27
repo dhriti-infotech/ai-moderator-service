@@ -2,7 +2,9 @@ package com.dhriti.infotech.controller;
 
 import com.dhriti.infotech.service.DocumentParserService;
 import com.dhriti.infotech.service.EmbeddingService;
+import com.dhriti.infotech.service.MedicalDocumentService;
 import com.dhriti.infotech.utils.TextChunker;
+import org.apache.commons.codec.digest.DigestUtils;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -20,11 +22,13 @@ public class DocumentController {
     private final DocumentParserService parser;
     private final TextChunker chunker;
     private final EmbeddingService embeddingService;
+    private final MedicalDocumentService medicalDocumentService;
 
-    public DocumentController(DocumentParserService parser, TextChunker chunker, EmbeddingService embeddingService) {
+    public DocumentController(DocumentParserService parser, TextChunker chunker, EmbeddingService embeddingService, MedicalDocumentService medicalDocumentService) {
         this.parser = parser;
         this.chunker = chunker;
         this.embeddingService = embeddingService;
+        this.medicalDocumentService = medicalDocumentService;
     }
 
     @PostMapping("/upload")
@@ -33,14 +37,32 @@ public class DocumentController {
             @RequestParam MultipartFile file) {
 
         String text = parser.extractText(file);
+        if (text == null || text.isBlank()) {
+            return ResponseEntity.badRequest()
+                    .body("Uploaded file contains no readable text");
+        }
 
-        UUID docId = UUID.randomUUID();
+
+        String hash = DigestUtils.sha256Hex(text);
+
+        UUID documentId = medicalDocumentService
+                .storeMedicalDocument(patientId, file, hash);
+
+        // 🔴 IMPORTANT: check if embeddings already exist
+        boolean alreadyIndexed =
+                embeddingService.embeddingsExistForDocument(documentId);
+
+        if (alreadyIndexed) {
+            return ResponseEntity.ok("Document already indexed");
+        }
 
         List<String> chunks = chunker.chunk(text, 500);
-        chunks.forEach(chunk ->
-                embeddingService.storeEmbedding(docId, chunk));
+        for (String chunk : chunks) {
+            embeddingService.storeEmbedding(documentId, chunk);
+        }
 
         return ResponseEntity.ok("Uploaded and indexed");
     }
+
 }
 

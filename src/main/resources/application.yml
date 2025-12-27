@@ -14,34 +14,17 @@ spring:
 # Using Multimodal AI configuration
 
   ai:
-    openai:
-      api-key: ${OPENAI_API_KEY}
-      embedding:
-        model: text-embedding-3-small   # ✅ embeddings only
-
     ollama:
       base-url: http://localhost:11434
       chat:
         options:
           model: llama3.2               # ✅ chat only
+      embedding:
+        model: nomic-embed-text             # ✅ embeddings only
 
     chat:
       client:
         enabled: true
-
-
-#  ai:
-#    openai:
-#      api-key: ${OPENAI_API_KEY}
-##    model:
-##      chat: ollama
-#    ollama:
-#      chat:
-#        options:
-#          model: llama3.2
-#    chat:
-#      client:
-#        enabled: false
 
 
 server:
